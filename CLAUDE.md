@@ -60,10 +60,12 @@ docs/scenarios.md                сценарии для сравнения ве
   `pwsh ./build.ps1`, затем `gh release create vГГГГ.ММ.ДД dist/pishi.zip --target <sha>`.
 - Каталог плагинов Anthropic (claude.ai, Cowork, Claude Code) берёт версии из подвижного тега `stable`,
   а не из `main`. От неверифицированных организаций каталог принимает только Markdown, текст, JSON, YAML
-  и картинки, поэтому `stable` ставится на ветку `anthropic-catalog` — это `main` без скриптов: `scan.py`, `build.ps1`, `stand/`.
-  Выпуск в каталог — тоже по слову пользователя: `git switch anthropic-catalog`, `git merge main` (скрипты,
-  пришедшие из `main`, убирать `git rm`: новые файлы приходят без конфликта), проверка ветки из раздела
-  «Проверка» — до тега; `git tag -f stable anthropic-catalog`, `git push origin anthropic-catalog`,
+  и картинки и отказывает версии с файлом, который агент может принять за свои инструкции (2026-12-09 —
+  AUTO_REFUSED из-за `CLAUDE.md`). Поэтому `stable` ставится на ветку `anthropic-catalog` — это `main`
+  без скриптов (`scan.py`, `build.ps1`, `stand/`), без `CLAUDE.md` и `docs/`.
+  Выпуск в каталог — тоже по слову пользователя: `git switch anthropic-catalog`, `git merge main` (новые
+  файлы из этого списка приходят без конфликта, правка уже удалённого — с конфликтом modify/delete; то и другое
+  убирать `git rm`), проверка ветки из раздела «Проверка» — до тега; `git tag -f stable anthropic-catalog`, `git push origin anthropic-catalog`,
   `git push -f origin stable`, `git switch main`.
   Подаёт пользователь из личного аккаунта claude.ai (Pro). Иконку листинга (PNG в `.claude-plugin/`) портал
   берёт один раз, при первом сохранении; позже её не сменить.
@@ -86,8 +88,8 @@ docs/scenarios.md                сценарии для сравнения ве
 - `python skills/pishi/scripts/scan.py <файл> --json` и то же через pipe: одинаковый JSON, код 0.
 - `claude plugin validate .`: passed; предупреждения только про `version` и `CLAUDE.md`.
 - `pwsh ./build.ps1`: в zip одна папка `pishi/` с SKILL.md внутри, имена через `/`.
-- Ветка `anthropic-catalog`: `git ls-tree -r --name-only anthropic-catalog` без `.py` и `.ps1`;
-  `claude plugin validate .` на ней — passed.
+- Ветка `anthropic-catalog`: `git ls-tree -r --name-only anthropic-catalog` без `.py`, `.ps1`, `CLAUDE.md`
+  и `docs/`; `claude plugin validate .` на ней — passed, предупреждение только про `version`.
 - Claude Code: `/plugin marketplace add ./pishi` из родительского каталога → установка → `/pishi:redakt <тестовый файл>`.
 - Codex: `codex plugin marketplace add <путь к репо>` → `codex plugin add pishi@pishi` →
   в `codex debug prompt-input` есть `pishi:pishi`.
